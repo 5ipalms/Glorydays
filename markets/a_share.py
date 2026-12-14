@@ -11,6 +11,7 @@ from typing import Any, Dict, List
 from common.datasource import DataResult, SampleStore, safe_live
 from common.http_client import get_json, get_jsonp
 from common.news_tagger import tag_news
+from common import realtime
 
 QUOTE = "https://push2.eastmoney.com/api/qt/clist/get"
 KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
@@ -251,6 +252,111 @@ class AShareMarket:
             "ma20": round(ma20, 2),
             "rsi": round(rsi, 1),
             "dist_high": round((high / closes[-1] - 1) * 100, 2) if closes[-1] else 10.0,
+        }
+
+    # ---------- 六条件选股池候选 ----------
+    def screening_universe(self) -> DataResult:
+        """构建六条件筛选所需的候选池：实时快照 + 技术字段 + 解禁标记。
+
+        数据源优先级由 common.realtime 决定（通达信 → Wind → 东方财富）。
+        任何失败回退到样例，并标记来源。
+        """
+        from datetime import date, timedelta
+
+        def live():
+            # 1) 快照：市值(f20)、量比(f10)、成交量(f5)、主力净流入(f62)、行业(f100)
+            rows = _diff(get_json(QUOTE, params={
+                "pn": 1, "pz": 300, "po": 1, "fid": "f62", "fltt": 2,
+                "fs": ALL_A,
+                "fields": "f12,f14,f2,f3,f5,f10,f20,f62,f100",
+            }, timeout=8, retries=1))
+            if len(rows) < 20:
+                return None
+
+            # 2) 未来 3 个月解禁代码集合
+            unlock_codes = self._unlock_codes()
+
+            base = []
+            for row in rows:
+                cap_yi = _f(row.get("f20")) / 1e8  # 总市值转亿元
+                code = str(row.get("f12", ""))
+                if not code or cap_yi <= 0:
+                    continue
+                base.append({
+                    "code": code,
+                    "name": row.get("f14", ""),
+                    "sector": row.get("f100") or "其他",
+                    "price": _f(row.get("f2")),
+                    "pct": _f(row.get("f3")),
+                    "volume": _f(row.get("f5")),
+                    "volume_ratio": _f(row.get("f10"), 0) or None,
+                    "market_cap_yi": round(cap_yi, 2),
+                    "main_inflow": round(_f(row.get("f62")) / 1e4, 2),  # 万元
+                    "unlock_in_3m": code in unlock_codes,
+                    "low60": None, "high60": None,
+                    "ma5": None, "ma10": None, "ma20": None, "vol_ma5": None,
+                })
+
+            # 3) 技术字段：只对市值 < 200 亿且资金净流入为正的候选取 K 线，控制请求量
+            shortlist = [s for s in base if 0 < s["market_cap_yi"] < 200 and s["main_inflow"] > 0][:40]
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                futures = {pool.submit(self._screen_technicals, s["code"]): s for s in shortlist}
+                for future in as_completed(futures):
+                    target = futures[future]
+                    try:
+                        tech = future.result()
+                    except Exception:
+                        tech = None
+                    if tech:
+                        target.update(tech)
+            return base
+
+        result = safe_live(live, lambda: self.samples.get("screening_universe", []))
+        source = realtime.SOURCE_LABEL.get(realtime.realtime_source_hint(), "实时数据源")
+        result.note = (result.note + "；" if result.note else "") + f"行情解析源：{source}"
+        return result
+
+    @staticmethod
+    def _unlock_codes() -> set:
+        """未来 90 天内存在解禁的股票代码集合。取不到时返回空集合（不代表无解禁）。"""
+        from datetime import date, timedelta
+        today = date.today()
+        end = today + timedelta(days=90)
+        codes = set()
+        try:
+            payload = get_json(
+                "https://datacenter-web.eastmoney.com/api/data/v1/get",
+                params={
+                    "reportName": "RPT_LIFT_STAGE",
+                    "columns": "SECURITY_CODE,FREE_DATE",
+                    "pageNumber": 1, "pageSize": 500,
+                    "sortColumns": "FREE_DATE", "sortTypes": 1,
+                    "filter": f"(FREE_DATE>='{today.isoformat()}')(FREE_DATE<='{end.isoformat()}')",
+                },
+                timeout=8, retries=1,
+            )
+            rows = ((payload or {}).get("result") or {}).get("data") or []
+            for r in rows:
+                codes.add(str(r.get("SECURITY_CODE", "")))
+        except Exception:  # noqa: BLE001
+            pass
+        return codes
+
+    @staticmethod
+    def _screen_technicals(code: str) -> Dict[str, float] | None:
+        """用统一实时层取 70 日日 K，计算筛选所需的均线与 3 月区间位置。"""
+        rows, _src = realtime.kline(code, 70)
+        closes = [_f(r.get("close")) for r in rows if _f(r.get("close")) > 0]
+        if len(closes) < 20:
+            return None
+        vol = [_f(r.get("volume")) for r in rows]
+        return {
+            "ma5": round(sum(closes[-5:]) / 5, 3),
+            "ma10": round(sum(closes[-10:]) / 10, 3),
+            "ma20": round(sum(closes[-20:]) / 20, 3),
+            "low60": round(min(closes[-60:]), 3),
+            "high60": round(max(closes[-60:]), 3),
+            "vol_ma5": round(sum(vol[-5:]) / 5, 2),
         }
 
     # ---------- 资讯 ----------

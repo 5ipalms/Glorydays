@@ -1,9 +1,10 @@
 :root {
-  --bg: #f5f6f8;
-  --card: #ffffff;
+  /* 荷绿色主题：以淡荷绿为页面底，卡片保持浅色以维持红涨绿跌文字对比度 */
+  --bg: #eaf4ec;
+  --card: #fbfffc;
   --text: #1f2329;
-  --muted: #6b7280;
-  --border: #e5e7eb;
+  --muted: #5c7062;
+  --border: #cfe3d4;
   --accent: #2563eb;
   --up: #d9001b;
   --down: #0f9d58;
@@ -99,6 +100,15 @@ input[type=text], input[type=number], select, textarea {
 .score { font-size: 18px; font-weight: 700; }
 .score-bars { display: grid; gap: 6px; margin-top: 8px; }
 .score-row { display: grid; grid-template-columns: 68px 1fr 40px; gap: 8px; align-items: center; font-size: 12px; }
+
+/* 六条件筛选 */
+.rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.rule-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: #f3faf4; border: 1px solid var(--border); border-radius: 8px; }
+.rule-no { flex: 0 0 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #2f8f4e; color: #fff; font-size: 12px; font-weight: 700; }
+.hit-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.hit { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.hit.ok { background: #e3f5e8; color: #1a7f3c; }
+.hit.no { background: #fdeaea; color: #b3261e; }
 
 .news-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .news-item:last-child { border-bottom: none; }

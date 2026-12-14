@@ -1,5 +1,91 @@
 {% extends "base.html" %}
 {% block content %}
+{% if market_key == 'a_share' %}
+<div class="page-head">
+  <h1>选股池 · 六条件筛选</h1>
+  <p>市值 &lt; 200 亿 · 当日放量 · 3 月内底部 · 即将多头排列 · 资金净流入 · 未来 3 月无解禁 · 面向下一交易日</p>
+</div>
+
+{% if screen.source %}
+<div class="card" style="margin-bottom:14px">
+  <span class="sub">行情解析数据源：</span><strong>{{ screen.source }}</strong>
+  <span class="sub" style="margin-left:12px">共扫描 {{ screen.total_screened }} 只，完全命中 <b class="{{ 'up' if screen.passed_count else '' }}">{{ screen.passed_count }}</b> 只</span>
+  {% if screen.relaxed %}<span class="banner-tail" style="margin-left:12px;color:#7a5b00">完全命中不足 5 只，下方列出命中 5 条的临界标的</span>{% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>筛选条件</h2>
+  <div class="rule-grid">
+    {% for r in screen.rules %}
+      <div class="rule-item"><span class="rule-no">{{ loop.index }}</span><div><strong>{{ r.label }}</strong><div class="sub">{{ r.detail }}</div></div></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <div class="toolbar">
+    <form method="post" action="{{ url_for('stock_pool.record') }}">
+      <button type="submit" class="btn primary">记录本次推荐到复盘</button>
+    </form>
+    <span class="sub">记录后可在「复盘迭代」中跟踪后续表现</span>
+  </div>
+
+  {% set rows = screen.top5 if screen.top5 else screen.near_miss %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>代码</th><th>名称</th><th>行业</th>
+          <th class="num">现价</th><th class="num">涨跌</th><th class="num">市值(亿)</th>
+          <th class="num">量比</th><th class="num">3月位置</th><th class="num">净流入(万)</th>
+          <th class="num">命中</th><th>六条件</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in rows %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="{{ url_for('deep_research.detail', code=item.code) }}">{{ item.code }}</a></td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.sector }}</td>
+          <td class="num">{{ item.price }}</td>
+          <td class="num {{ item.pct | trend }}">{{ item.pct | signed }}%</td>
+          <td class="num">{{ item.market_cap_yi }}</td>
+          <td class="num">{{ item.volume_ratio }}</td>
+          <td class="num">{{ item.bottom_pos if item.bottom_pos is not none else '-' }}{{ '%' if item.bottom_pos is not none else '' }}</td>
+          <td class="num {{ 'up' if item.main_inflow > 0 else 'down' }}">{{ item.main_inflow }}</td>
+          <td class="num score">{{ item.hit_count }}/6</td>
+          <td style="min-width:220px">
+            <div class="hit-row">
+            {% for key, ok in item.hits.items() %}
+              <span class="hit {{ 'ok' if ok else 'no' }}" title="{{ key }}">{{ '✓' if ok else '✗' }}</span>
+            {% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="12" class="sub">暂无候选数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if screen.relaxed and not screen.top5 %}<p class="sub">说明：今日无同时满足全部六条件的标的，上表为命中 5 条的临界标的，不构成推荐。</p>{% endif %}
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>数据源与选股说明</h2>
+  <div class="note-box">
+    <p style="margin:0 0 8px">本页为自实现的规则化筛选，未使用 Wind 付费账号。实时数据解析按以下优先级自动选择来源：</p>
+    <ul style="margin:0;padding-left:20px">
+      <li><strong>通达信（pytdx）</strong>：直连免费行情服务器，提供实时快照与日 K，无需密钥（默认优先）。</li>
+      <li><strong>Wind 终端（可选）</strong>：本机安装 Wind 且登录账号时自动启用；未安装则跳过。</li>
+      <li><strong>东方财富公开接口</strong>：提供市值、量比、主力净流入与未来 3 个月解禁清单，作为兜底。</li>
+      <li>以上均不可用时回退样例数据，并在页面顶部明确标注，绝不伪装成真实行情。</li>
+    </ul>
+    <p style="margin:8px 0 0">命中判定只使用真实取到的字段，缺失字段按“未命中”处理。结果为规则化排序，不构成投资建议。</p>
+  </div>
+</div>
+
+{% else %}
 <div class="page-head">
   <h1>选股池 · 五维打分</h1>
   <p>事件影响 / 基本面 / 估值 / 资金 / 技术，各 {{ (scored.weights.event * 100) | round | int }}% 加权 · 面向下一交易日</p>
@@ -14,7 +100,7 @@
     资讯情绪分 {{ scored.main_line.sentiment | signed }}。
     <strong>{{ scored.main_line.tone }}</strong>
   </p>
-  <p class="sub" style="margin:8px 0 0">主线判断由打分结果聚合而成，不代表对下一交易日走势的预测。</p>
+  <p class="sub" style="margin:8px 0 0">主线判断由打分结果聚合而成，不代表对下一交易日走势的预测。六条件筛选范围为 A 股专属，美股沿用五维打分。</p>
 </div>
 {% endif %}
 
@@ -25,7 +111,6 @@
     </form>
     <span class="sub">记录后可在「复盘迭代」中跟踪后续表现</span>
   </div>
-
   <div class="table-wrap">
     <table>
       <thead>
@@ -46,9 +131,7 @@
           <td class="num">{{ item.price }}</td>
           <td class="num {{ item.pct | trend }}">{{ item.pct | signed }}%</td>
           <td class="num score">{{ item.total }}</td>
-          {% for d in scored.dimensions %}
-            <td class="num">{{ item.scores[d.key] }}</td>
-          {% endfor %}
+          {% for d in scored.dimensions %}<td class="num">{{ item.scores[d.key] }}</td>{% endfor %}
           <td style="min-width:170px">
             <div class="score-bars">
             {% for d in scored.dimensions %}
@@ -70,17 +153,16 @@
 <div class="card" style="margin-top:14px">
   <h2>评分方法（自实现，未使用 Wind 等付费能力）</h2>
   <div class="note-box">
-    <p style="margin:0 0 8px">
-      本项目未接入 Wind Alice 或任何付费账号。五维打分由本项目自行实现，规则如下：
-    </p>
+    <p style="margin:0 0 8px">美股版五维打分由本项目自行实现，规则如下：</p>
     <ul style="margin:0;padding-left:20px">
-      <li><strong>事件影响</strong>：所属板块当日涨跌幅 + 资讯利好/利空情绪聚合，按关键词映射板块。</li>
-      <li><strong>基本面</strong>：ROE、营收同比、净利润同比做区间归一化后取均值；缺失按中性 50 分。</li>
-      <li><strong>估值</strong>：PE、PB 在候选池中的分位数取反向（越低分越高），权重 6:4。</li>
-      <li><strong>资金</strong>：主力净流入在候选池中的分位数。美股免费源无该字段，按中性处理。</li>
+      <li><strong>事件影响</strong>：所属板块当日涨跌幅 + 资讯利好/利空情绪聚合。</li>
+      <li><strong>基本面</strong>：ROE、营收同比、净利润同比归一化后取均值。</li>
+      <li><strong>估值</strong>：PE、PB 分位数取反向，权重 6:4。</li>
+      <li><strong>资金</strong>：主力净流入分位数，免费源无该字段时按中性处理。</li>
       <li><strong>技术</strong>：MA5/MA20 排列、RSI、距阶段高点、当日动量综合。</li>
     </ul>
     <p style="margin:8px 0 0">各维度 0~100 分，等权 20% 加权得到总分。结果为规则化排序，不构成投资建议。</p>
   </div>
 </div>
+{% endif %}
 {% endblock %}

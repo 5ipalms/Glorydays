@@ -55,5 +55,15 @@
     {"code": "600036", "name": "招商银行", "sector": "银行", "price": 42.18, "pct": 0.52, "pe": 6.8, "pb": 0.9, "roe": 15.8, "rev_growth": 4.2, "profit_growth": 6.4, "main_inflow": 8600.0, "turnover_yi": 28.4, "ma5": 41.9, "ma20": 41.2, "rsi": 52.6, "dist_high": 5.2},
     {"code": "601899", "name": "紫金矿业", "sector": "有色金属", "price": 18.64, "pct": 1.86, "pe": 15.4, "pb": 3.2, "roe": 18.6, "rev_growth": 14.2, "profit_growth": 32.6, "main_inflow": 15200.0, "turnover_yi": 36.2, "ma5": 18.2, "ma20": 17.4, "rsi": 62.8, "dist_high": 3.8},
     {"code": "600276", "name": "恒瑞医药", "sector": "医药制造", "price": 52.36, "pct": -1.24, "pe": 56.8, "pb": 6.4, "roe": 13.2, "rev_growth": 11.6, "profit_growth": 18.4, "main_inflow": -9800.0, "turnover_yi": 22.4, "ma5": 53.4, "ma20": 54.8, "rsi": 36.2, "dist_high": 14.6}
+  ],
+  "_screening_notice": "以下 screening_universe 为样例，仅用于演示六条件筛选流程，非真实行情",
+  "screening_universe": [
+    {"code": "300661", "name": "圣邦股份", "sector": "半导体", "price": 78.20, "pct": 2.31, "volume": 128000, "volume_ratio": 1.62, "market_cap_yi": 152.4, "main_inflow": 8420.5, "unlock_in_3m": false, "low60": 70.10, "high60": 96.80, "ma5": 77.10, "ma10": 75.60, "ma20": 74.20, "vol_ma5": 90000},
+    {"code": "002896", "name": "中大力德", "sector": "机械", "price": 33.45, "pct": 3.05, "volume": 96000, "volume_ratio": 1.85, "market_cap_yi": 68.2, "main_inflow": 7120.8, "unlock_in_3m": false, "low60": 29.80, "high60": 42.60, "ma5": 32.90, "ma10": 32.10, "ma20": 31.50, "vol_ma5": 60000},
+    {"code": "300775", "name": "三角防务", "sector": "军工", "price": 26.80, "pct": 1.98, "volume": 152000, "volume_ratio": 1.44, "market_cap_yi": 128.6, "main_inflow": 6350.2, "unlock_in_3m": false, "low60": 24.20, "high60": 35.90, "ma5": 26.40, "ma10": 25.90, "ma20": 25.40, "vol_ma5": 110000},
+    {"code": "688036", "name": "传音控股", "sector": "消费电子", "price": 82.60, "pct": 1.52, "volume": 74000, "volume_ratio": 1.31, "market_cap_yi": 188.3, "main_inflow": 5210.6, "unlock_in_3m": false, "low60": 76.50, "high60": 108.20, "ma5": 81.80, "ma10": 80.90, "ma20": 79.80, "vol_ma5": 58000},
+    {"code": "002555", "name": "三七互娱", "sector": "游戏", "price": 17.35, "pct": 2.68, "volume": 210000, "volume_ratio": 1.73, "market_cap_yi": 96.5, "main_inflow": 4880.9, "unlock_in_3m": false, "low60": 15.60, "high60": 22.40, "ma5": 17.05, "ma10": 16.70, "ma20": 16.40, "vol_ma5": 150000},
+    {"code": "600519", "name": "贵州茅台", "sector": "食品饮料", "price": 1539.80, "pct": -0.28, "volume": 32000, "volume_ratio": 0.82, "market_cap_yi": 19340.0, "main_inflow": -8200.0, "unlock_in_3m": false, "low60": 1450.0, "high60": 1680.0, "ma5": 1542.6, "ma20": 1528.4, "ma10": 1535.0, "vol_ma5": 40000},
+    {"code": "300308", "name": "中际旭创", "sector": "通信设备", "price": 138.60, "pct": 3.85, "volume": 180000, "volume_ratio": 1.55, "market_cap_yi": 1540.2, "main_inflow": 15200.0, "unlock_in_3m": false, "low60": 95.0, "high60": 140.0, "ma5": 132.4, "ma10": 128.0, "ma20": 120.8, "vol_ma5": 120000}
   ]
 }
