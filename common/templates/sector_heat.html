@@ -14,7 +14,7 @@
       {% set intensity = (sector.pct | abs * 12) | round | int %}
       {% set alpha = [intensity + 8, 40] | min %}
       <a class="heat-cell" href="{{ url_for('sector_heat.detail', code=sector.code) }}"
-         style="background:{% if sector.pct > 0 %}rgba(217,0,27,{{ alpha / 100 }}){% elif sector.pct < 0 %}rgba(15,157,88,{{ alpha / 100 }}){% else %}#f3f4f6{% endif %}">
+         style="background:{% if sector.pct > 0 %}rgba(217,0,27,{{ alpha / 100 }}){% elif sector.pct < 0 %}rgba(15,157,88,{{ alpha / 100 }}){% else %}var(--soft){% endif %}">
         <div class="name">{{ sector.name }}</div>
         <div class="pct {{ sector.pct | trend }}">{{ sector.pct | signed }}%</div>
         <div class="sub">成交占比 {{ sector.share }}% · 成交 {{ sector.turnover_yi }} 亿</div>

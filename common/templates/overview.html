@@ -31,7 +31,7 @@
     {% set total_breadth = breadth.get('up', 0) + breadth.get('down', 0) + breadth.get('flat', 0) or 1 %}
     <div class="bar" style="height:12px;margin:16px 0;display:flex">
       <span style="width:{{ breadth.get('up',0) / total_breadth * 100 }}%;background:var(--up)"></span>
-      <span style="width:{{ breadth.get('flat',0) / total_breadth * 100 }}%;background:#c9ced6"></span>
+      <span style="width:{{ breadth.get('flat',0) / total_breadth * 100 }}%;background:var(--flat-mark)"></span>
       <span style="width:{{ breadth.get('down',0) / total_breadth * 100 }}%;background:var(--down)"></span>
     </div>
     <div class="grid grid-4">

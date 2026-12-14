@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, List
 
-from flask import Flask
+from flask import Flask, request
 
 from markets.a_share import AShareMarket
 from markets.us_stock import USStockMarket
@@ -79,10 +79,14 @@ def create_app(market_key: str = "a_share") -> Flask:
 
     @app.context_processor
     def inject_globals():
+        # 主题：?theme=dark 切深色，其余为默认荷绿浅色。
+        # 通过 URL 参数传递，便于两个标签页并排对比、且链接可分享。
+        theme = "dark" if request.args.get("theme", "").lower() == "dark" else "light"
         return {
             "market": market,
             "market_key": market_key,
             "nav": NAV,
+            "theme": theme,
         }
 
     @app.errorhandler(404)

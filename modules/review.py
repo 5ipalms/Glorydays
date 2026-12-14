@@ -37,7 +37,8 @@ def note():
         flash("复盘笔记已保存")
     else:
         flash("未找到该记录")
-    return redirect(url_for("review.index"))
+    theme = request.form.get("theme", "")
+    return redirect(url_for("review.index", theme=theme) if theme else url_for("review.index"))
 
 
 @bp.route("/review/delete", methods=["POST"])
@@ -45,4 +46,5 @@ def remove():
     record_id = request.form.get("id", "")
     if delete_record(record_id):
         flash("记录已删除")
-    return redirect(url_for("review.index"))
+    theme = request.form.get("theme", "")
+    return redirect(url_for("review.index", theme=theme) if theme else url_for("review.index"))

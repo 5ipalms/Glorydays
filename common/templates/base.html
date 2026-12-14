@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,9 @@
     {% endfor %}
   </nav>
   <div class="switch">
+    <button type="button" class="theme-toggle" data-theme-toggle title="切换深/浅主题（对比用）">
+      {{ '☀ 浅色' if theme == 'dark' else '☾ 深色' }}
+    </button>
     {% if market_key == 'a_share' %}
       <a href="http://127.0.0.1:8002" title="另开终端运行美股版">美股版 ↗</a>
     {% else %}

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from flask import (
-    Blueprint, current_app, flash, redirect, render_template, url_for,
+    Blueprint, current_app, flash, redirect, render_template, request, url_for,
 )
 
 from common.app_factory import sample_notes
@@ -83,4 +83,5 @@ def record():
         flash(f"已记录 {added} 条推荐，可在复盘迭代中跟踪结果")
     else:
         flash("今日推荐已记录过，未重复写入")
-    return redirect(url_for("stock_pool.index"))
+    theme = request.form.get("theme", "")
+    return redirect(url_for("stock_pool.index", theme=theme) if theme else url_for("stock_pool.index"))

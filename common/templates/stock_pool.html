@@ -10,7 +10,7 @@
 <div class="card" style="margin-bottom:14px">
   <span class="sub">行情解析数据源：</span><strong>{{ screen.source }}</strong>
   <span class="sub" style="margin-left:12px">共扫描 {{ screen.total_screened }} 只，完全命中 <b class="{{ 'up' if screen.passed_count else '' }}">{{ screen.passed_count }}</b> 只</span>
-  {% if screen.relaxed %}<span class="banner-tail" style="margin-left:12px;color:#7a5b00">完全命中不足 5 只，下方列出命中 5 条的临界标的</span>{% endif %}
+  {% if screen.relaxed %}<span class="banner-tail" style="margin-left:12px;color:var(--warn-text)">完全命中不足 5 只，下方列出命中 5 条的临界标的</span>{% endif %}
 </div>
 {% endif %}
 
