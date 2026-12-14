@@ -30,6 +30,10 @@
   --hit-no-bg: #fdeaea;
   --hit-no-text: #b3261e;
   --flat-mark: #c9ced6;
+  /* 策略标签 A/B/AB */
+  --tag-ab-bg: #efe6ff; --tag-ab-text: #6a2fd0; --tag-ab-border: #c9aef5;
+  --tag-a-bg: #e6f0ff; --tag-a-text: #1e5bbf; --tag-a-border: #a8c8f5;
+  --tag-b-bg: #fff0e2; --tag-b-text: #b8550b; --tag-b-border: #f5c399;
   --shadow: 0 1px 3px rgba(0, 0, 0, .06);
 }
 
@@ -61,6 +65,10 @@
   --hit-no-bg: #3a2024;
   --hit-no-text: #ff9a9f;
   --flat-mark: #4a5850;
+  /* 策略标签 A/B/AB（深色） */
+  --tag-ab-bg: #35284a; --tag-ab-text: #c9a6ff; --tag-ab-border: #6b4fa0;
+  --tag-a-bg: #1e3350; --tag-a-text: #91c2ff; --tag-a-border: #3d6699;
+  --tag-b-bg: #43301c; --tag-b-text: #ffbe86; --tag-b-border: #8a5f33;
   --shadow: 0 1px 4px rgba(0, 0, 0, .45);
 }
 
@@ -127,6 +135,14 @@ a:hover { text-decoration: underline; }
 .tag.bull { background: var(--up-bg); color: var(--up); }
 .tag.bear { background: var(--down-bg); color: var(--down); }
 .tag.neutral { background: var(--neutral-bg); color: var(--muted); }
+/* 选股策略标签 A/B/AB */
+.strat { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+.strat.ab { background: var(--tag-ab-bg); color: var(--tag-ab-text); border-color: var(--tag-ab-border); }
+.strat.a  { background: var(--tag-a-bg);  color: var(--tag-a-text);  border-color: var(--tag-a-border); }
+.strat.b  { background: var(--tag-b-bg);  color: var(--tag-b-text);  border-color: var(--tag-b-border); }
+.legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.legend .strat { margin-right: 3px; }
+.formula { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12px; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 8px 10px; margin: 6px 0 0; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
