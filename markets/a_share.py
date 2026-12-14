@@ -295,10 +295,13 @@ class AShareMarket:
                     "unlock_in_3m": code in unlock_codes,
                     "low60": None, "high60": None,
                     "ma5": None, "ma10": None, "ma20": None, "vol_ma5": None,
+                    # 条件 B（通达信公式）所需字段
+                    "hhv250": None, "llv250": None,
+                    "newdt_bars": None, "volup3d": False,
                 })
 
-            # 3) 技术字段：只对市值 < 200 亿且资金净流入为正的候选取 K 线，控制请求量
-            shortlist = [s for s in base if 0 < s["market_cap_yi"] < 200 and s["main_inflow"] > 0][:40]
+            # 3) 技术字段：条件 B 不依赖资金流，故对全部市值<200亿的候选取K线，控制请求量
+            shortlist = [s for s in base if 0 < s["market_cap_yi"] < 200][:60]
             with ThreadPoolExecutor(max_workers=6) as pool:
                 futures = {pool.submit(self._screen_technicals, s["code"]): s for s in shortlist}
                 for future in as_completed(futures):
@@ -343,20 +346,54 @@ class AShareMarket:
         return codes
 
     @staticmethod
-    def _screen_technicals(code: str) -> Dict[str, float] | None:
-        """用统一实时层取 70 日日 K，计算筛选所需的均线与 3 月区间位置。"""
-        rows, _src = realtime.kline(code, 70)
+    def _screen_technicals(code: str) -> Dict[str, Any] | None:
+        """取 260 日日 K，计算条件 A 的均线/3月位置与条件 B 的 250日/新多头/放量字段。"""
+        rows, _src = realtime.kline(code, 260)
         closes = [_f(r.get("close")) for r in rows if _f(r.get("close")) > 0]
-        if len(closes) < 20:
+        if len(closes) < 60:
             return None
-        vol = [_f(r.get("volume")) for r in rows]
+        vol = [_f(r.get("volume")) for r in rows[-260:]]
+        # K线按时间升序（realtime 层来自 tdx/wind/eastmoney 均为旧→新）
+        hhv250 = round(max(closes[-250:]), 3)
+        llv250 = round(min(closes[-250:]), 3)
+        vol_ma5 = round(sum(vol[-5:]) / 5, 2) if len(vol) >= 5 else None
+
+        # 条件 B: newdt —— BARSLAST(NOT DT)。DT=MA5>MA10>MA20；
+        # 逐日回溯，找最近一根「非多头排列」距今的周期数（今天不满足记 0）。
+        newdt_bars: int | None = None
+        if len(closes) >= 20:
+            last_not_dt = None
+            for i in range(20, len(closes) + 1):
+                w = closes[:i]
+                ma5_i = sum(w[-5:]) / 5
+                ma10_i = sum(w[-10:]) / 10
+                ma20_i = sum(w[-20:]) / 20
+                if not (ma5_i > ma10_i > ma20_i):
+                    last_not_dt = i
+            # 距今周期数 = 总长度 - 最近非DT位置的结束索引
+            # 从未取反（一直多头）按大值处理，符合 BARSLAST 语义：不是"新形成"
+            newdt_bars = 999 if last_not_dt is None else (len(closes) - last_not_dt)
+
+        # 条件 B: volup —— 最近 3 日存在 V > MA(V,5)*2 且 V > 前一日 V
+        volup3d = False
+        if len(vol) >= 6:
+            for i in range(len(vol) - 3, len(vol)):
+                ma5v = sum(vol[i - 4:i + 1]) / 5
+                if vol[i] > ma5v * 2 and vol[i] > vol[i - 1]:
+                    volup3d = True
+                    break
+
         return {
             "ma5": round(sum(closes[-5:]) / 5, 3),
             "ma10": round(sum(closes[-10:]) / 10, 3),
             "ma20": round(sum(closes[-20:]) / 20, 3),
             "low60": round(min(closes[-60:]), 3),
             "high60": round(max(closes[-60:]), 3),
-            "vol_ma5": round(sum(vol[-5:]) / 5, 2),
+            "vol_ma5": vol_ma5,
+            "hhv250": hhv250,
+            "llv250": llv250,
+            "newdt_bars": newdt_bars,
+            "volup3d": volup3d,
         }
 
     # ---------- 资讯 ----------
