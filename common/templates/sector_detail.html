@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  <p><a href="{{ url_for('sector_heat.index') }}">← 返回板块热力</a></p>
+</div>
+
+<div class="grid grid-3">
+  <div class="card">
+    <div class="sub">板块涨跌幅</div>
+    <div class="metric {{ (sector.pct if sector else 0) | trend }}">{{ (sector.pct if sector else 0) | signed }}%</div>
+  </div>
+  <div class="card">
+    <div class="sub">板块成交额</div>
+    <div class="metric small">{{ sector.turnover_yi if sector else '-' }} 亿</div>
+  </div>
+  <div class="card">
+    <div class="sub">成分股数量</div>
+    <div class="metric small">{{ constituents | length }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>成分股与板块内占比</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">板块内占比</th><th style="width:180px">占比条</th></tr></thead>
+      <tbody>
+      {% for item in constituents %}
+        <tr>
+          <td>{{ item.code }}</td>
+          <td>{{ item.name }}</td>
+          <td class="num">{{ item.price }}</td>
+          <td class="num {{ item.pct | trend }}">{{ item.pct | signed }}%</td>
+          <td class="num">{{ item.weight }}%</td>
+          <td><div class="bar"><span style="width:{{ [item.weight * 4, 100] | min }}%"></span></div></td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="sub">暂无成分股数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:12px">
+    占比口径：A 股按成分股成交额在本板块内的比例计算；美股为样例持仓映射，仅用于演示。
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{
+  "_notice": "以下全部为样例数据，仅用于演示页面与流程，不代表任何真实行情或投资建议",
+  "indices": [
+    {"code": "000001", "name": "上证指数", "price": 3632.59, "change": 3.49, "pct": 0.10},
+    {"code": "399001", "name": "深证成指", "price": 10748.88, "change": 64.52, "pct": 0.60},
+    {"code": "399006", "name": "创业板指", "price": 2231.47, "change": -8.31, "pct": -0.37},
+    {"code": "000688", "name": "科创50", "price": 1088.62, "change": 15.24, "pct": 1.42},
+    {"code": "000300", "name": "沪深300", "price": 4210.35, "change": 12.08, "pct": 0.29}
+  ],
+  "breadth": {
+    "up": 2980,
+    "down": 2100,
+    "flat": 320,
+    "turnover_yi": 18235.6,
+    "limit_up": 68,
+    "limit_down": 12,
+    "new_high": 45,
+    "new_low": 8
+  },
+  "sectors": [
+    {"code": "BK1036", "name": "半导体", "pct": 2.35, "turnover_yi": 1860.2, "up": 142, "down": 28},
+    {"code": "BK0447", "name": "通信设备", "pct": 1.82, "turnover_yi": 1120.5, "up": 96, "down": 31},
+    {"code": "BK0490", "name": "电子元件", "pct": 1.46, "turnover_yi": 980.4, "up": 210, "down": 88},
+    {"code": "BK0475", "name": "银行", "pct": 0.62, "turnover_yi": 620.8, "up": 38, "down": 6},
+    {"code": "BK0438", "name": "食品饮料", "pct": -0.35, "turnover_yi": 410.3, "up": 42, "down": 88},
+    {"code": "BK0465", "name": "医药制造", "pct": -0.72, "turnover_yi": 760.9, "up": 58, "down": 176},
+    {"code": "BK0451", "name": "房地产", "pct": -1.24, "turnover_yi": 330.7, "up": 15, "down": 112},
+    {"code": "BK0478", "name": "煤炭", "pct": -1.61, "turnover_yi": 280.6, "up": 9, "down": 47}
+  ],
+  "sector_constituents": {
+    "BK1036": [
+      {"code": "688981", "name": "中芯国际", "price": 92.36, "pct": 3.12, "weight": 12.4},
+      {"code": "002371", "name": "北方华创", "price": 412.50, "pct": 2.68, "weight": 9.8},
+      {"code": "603986", "name": "兆易创新", "price": 128.40, "pct": 1.95, "weight": 7.2},
+      {"code": "688012", "name": "中微公司", "price": 186.22, "pct": 4.31, "weight": 6.5},
+      {"code": "300661", "name": "圣邦股份", "price": 88.16, "pct": -0.42, "weight": 4.1}
+    ],
+    "BK0447": [
+      {"code": "002475", "name": "立讯精密", "price": 42.18, "pct": 2.41, "weight": 14.2},
+      {"code": "300308", "name": "中际旭创", "price": 138.60, "pct": 3.85, "weight": 11.6},
+      {"code": "000063", "name": "中兴通讯", "price": 35.42, "pct": 1.12, "weight": 8.9},
+      {"code": "300394", "name": "天孚通信", "price": 96.30, "pct": 2.07, "weight": 5.4}
+    ]
+  },
+  "candidates": [
+    {"code": "688981", "name": "中芯国际", "sector": "半导体", "price": 92.36, "pct": 3.12, "pe": 88.4, "pb": 4.2, "roe": 8.6, "rev_growth": 21.5, "profit_growth": 35.2, "main_inflow": 68200.0, "turnover_yi": 96.4, "ma5": 89.2, "ma20": 84.6, "rsi": 68.2, "dist_high": 3.1},
+    {"code": "300308", "name": "中际旭创", "sector": "通信设备", "price": 138.60, "pct": 3.85, "pe": 42.6, "pb": 9.8, "roe": 22.4, "rev_growth": 68.3, "profit_growth": 112.5, "main_inflow": 52100.0, "turnover_yi": 88.2, "ma5": 132.4, "ma20": 120.8, "rsi": 71.5, "dist_high": 1.8},
+    {"code": "002371", "name": "北方华创", "sector": "半导体", "price": 412.50, "pct": 2.68, "pe": 38.2, "pb": 7.4, "roe": 19.8, "rev_growth": 32.6, "profit_growth": 41.3, "main_inflow": 31800.0, "turnover_yi": 42.6, "ma5": 402.1, "ma20": 385.3, "rsi": 64.8, "dist_high": 4.2},
+    {"code": "002475", "name": "立讯精密", "sector": "通信设备", "price": 42.18, "pct": 2.41, "pe": 24.6, "pb": 4.1, "roe": 16.2, "rev_growth": 18.4, "profit_growth": 22.8, "main_inflow": 27600.0, "turnover_yi": 38.5, "ma5": 41.2, "ma20": 39.8, "rsi": 59.3, "dist_high": 5.6},
+    {"code": "688012", "name": "中微公司", "sector": "半导体", "price": 186.22, "pct": 4.31, "pe": 92.1, "pb": 8.6, "roe": 9.2, "rev_growth": 28.7, "profit_growth": 52.4, "main_inflow": 24500.0, "turnover_yi": 35.2, "ma5": 179.4, "ma20": 168.2, "rsi": 72.4, "dist_high": 2.4},
+    {"code": "600519", "name": "贵州茅台", "sector": "食品饮料", "price": 1539.80, "pct": -0.28, "pe": 21.4, "pb": 7.2, "roe": 34.2, "rev_growth": 12.6, "profit_growth": 14.8, "main_inflow": -8200.0, "turnover_yi": 42.6, "ma5": 1542.6, "ma20": 1528.4, "rsi": 44.2, "dist_high": 8.6},
+    {"code": "300750", "name": "宁德时代", "sector": "电池", "price": 268.40, "pct": 1.24, "pe": 26.8, "pb": 4.6, "roe": 21.6, "rev_growth": 16.2, "profit_growth": 28.4, "main_inflow": 18600.0, "turnover_yi": 58.4, "ma5": 264.2, "ma20": 256.8, "rsi": 58.6, "dist_high": 6.2},
+    {"code": "601318", "name": "中国平安", "sector": "保险", "price": 58.62, "pct": 0.84, "pe": 9.8, "pb": 1.1, "roe": 12.4, "rev_growth": 6.8, "profit_growth": 18.2, "main_inflow": 12400.0, "turnover_yi": 32.8, "ma5": 58.1, "ma20": 56.9, "rsi": 55.4, "dist_high": 7.4},
+    {"code": "000858", "name": "五粮液", "sector": "食品饮料", "price": 142.36, "pct": -0.62, "pe": 16.2, "pb": 3.8, "roe": 24.6, "rev_growth": 8.4, "profit_growth": 10.2, "main_inflow": -4600.0, "turnover_yi": 24.6, "ma5": 143.8, "ma20": 145.2, "rsi": 38.6, "dist_high": 12.4},
+    {"code": "600036", "name": "招商银行", "sector": "银行", "price": 42.18, "pct": 0.52, "pe": 6.8, "pb": 0.9, "roe": 15.8, "rev_growth": 4.2, "profit_growth": 6.4, "main_inflow": 8600.0, "turnover_yi": 28.4, "ma5": 41.9, "ma20": 41.2, "rsi": 52.6, "dist_high": 5.2},
+    {"code": "601899", "name": "紫金矿业", "sector": "有色金属", "price": 18.64, "pct": 1.86, "pe": 15.4, "pb": 3.2, "roe": 18.6, "rev_growth": 14.2, "profit_growth": 32.6, "main_inflow": 15200.0, "turnover_yi": 36.2, "ma5": 18.2, "ma20": 17.4, "rsi": 62.8, "dist_high": 3.8},
+    {"code": "600276", "name": "恒瑞医药", "sector": "医药制造", "price": 52.36, "pct": -1.24, "pe": 56.8, "pb": 6.4, "roe": 13.2, "rev_growth": 11.6, "profit_growth": 18.4, "main_inflow": -9800.0, "turnover_yi": 22.4, "ma5": 53.4, "ma20": 54.8, "rsi": 36.2, "dist_high": 14.6}
+  ]
+}

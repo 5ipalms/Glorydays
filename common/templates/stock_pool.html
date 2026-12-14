@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>选股池 · 五维打分</h1>
+  <p>事件影响 / 基本面 / 估值 / 资金 / 技术，各 {{ (scored.weights.event * 100) | round | int }}% 加权 · 面向下一交易日</p>
+</div>
+
+{% if scored.main_line %}
+<div class="card">
+  <h2>主线判断 · {{ scored.main_line.sector }}</h2>
+  <p style="margin:0">
+    Top5 中 <strong>{{ scored.main_line.count }}</strong> 席来自该板块，板块当日涨跌
+    <span class="{{ scored.main_line.sector_pct | trend }}">{{ scored.main_line.sector_pct | signed }}%</span>，
+    资讯情绪分 {{ scored.main_line.sentiment | signed }}。
+    <strong>{{ scored.main_line.tone }}</strong>
+  </p>
+  <p class="sub" style="margin:8px 0 0">主线判断由打分结果聚合而成，不代表对下一交易日走势的预测。</p>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:14px">
+  <div class="toolbar">
+    <form method="post" action="{{ url_for('stock_pool.record') }}">
+      <button type="submit" class="btn primary">记录本次推荐到复盘</button>
+    </form>
+    <span class="sub">记录后可在「复盘迭代」中跟踪后续表现</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>代码</th><th>名称</th><th>板块</th>
+          <th class="num">现价</th><th class="num">涨跌幅</th><th class="num">总分</th>
+          {% for d in scored.dimensions %}<th class="num">{{ d.label }}</th>{% endfor %}
+          <th>五维拆解</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in scored.top5 %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="{{ url_for('deep_research.detail', code=item.code) }}">{{ item.code }}</a></td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.sector }}</td>
+          <td class="num">{{ item.price }}</td>
+          <td class="num {{ item.pct | trend }}">{{ item.pct | signed }}%</td>
+          <td class="num score">{{ item.total }}</td>
+          {% for d in scored.dimensions %}
+            <td class="num">{{ item.scores[d.key] }}</td>
+          {% endfor %}
+          <td style="min-width:170px">
+            <div class="score-bars">
+            {% for d in scored.dimensions %}
+              <div class="score-row">
+                <span class="sub">{{ d.label }}</span>
+                <div class="bar"><span style="width:{{ item.scores[d.key] }}%"></span></div>
+                <span class="num">{{ item.scores[d.key] }}</span>
+              </div>
+            {% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="12" class="sub">暂无候选数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>评分方法（自实现，未使用 Wind 等付费能力）</h2>
+  <div class="note-box">
+    <p style="margin:0 0 8px">
+      本项目未接入 Wind Alice 或任何付费账号。五维打分由本项目自行实现，规则如下：
+    </p>
+    <ul style="margin:0;padding-left:20px">
+      <li><strong>事件影响</strong>：所属板块当日涨跌幅 + 资讯利好/利空情绪聚合，按关键词映射板块。</li>
+      <li><strong>基本面</strong>：ROE、营收同比、净利润同比做区间归一化后取均值；缺失按中性 50 分。</li>
+      <li><strong>估值</strong>：PE、PB 在候选池中的分位数取反向（越低分越高），权重 6:4。</li>
+      <li><strong>资金</strong>：主力净流入在候选池中的分位数。美股免费源无该字段，按中性处理。</li>
+      <li><strong>技术</strong>：MA5/MA20 排列、RSI、距阶段高点、当日动量综合。</li>
+    </ul>
+    <p style="margin:8px 0 0">各维度 0~100 分，等权 20% 加权得到总分。结果为规则化排序，不构成投资建议。</p>
+  </div>
+</div>
+{% endblock %}

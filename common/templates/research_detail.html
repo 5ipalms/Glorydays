@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ stock.name if stock else title }} <span class="tag">{{ code }}</span></h1>
+  <p><a href="{{ url_for('deep_research.index') }}">← 返回深度调研</a></p>
+</div>
+
+{% if stock %}
+<div class="grid grid-3">
+  <div class="card">
+    <div class="sub">最新价</div>
+    <div class="metric {{ stock.pct | trend }}">{{ stock.price }}</div>
+    <div class="{{ stock.pct | trend }}">{{ stock.pct | signed }}%</div>
+  </div>
+  <div class="card">
+    <div class="sub">所属行业 / 板块</div>
+    <div class="metric small">{{ stock.sector or '-' }}</div>
+  </div>
+  <div class="card">
+    <div class="sub">数据质量</div>
+    <div class="metric small">{{ stock.get('quality', '实时') }}</div>
+  </div>
+</div>
+
+<div class="levels">
+  <div class="level"><div class="label">买入参考</div><div class="value">{{ levels.buy }}</div></div>
+  <div class="level"><div class="label">止损位</div><div class="value down">{{ levels.stop }}</div></div>
+  <div class="level"><div class="label">目标位</div><div class="value up">{{ levels.target }}</div></div>
+  <div class="level"><div class="label">参考盈亏比</div><div class="value">{{ levels.risk_reward }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>关键指标</h2>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr><td>市盈率 PE</td><td class="num">{{ stock.get('pe') or '-' }}</td></tr>
+        <tr><td>市净率 PB</td><td class="num">{{ stock.get('pb') or '-' }}</td></tr>
+        <tr><td>ROE</td><td class="num">{{ stock.get('roe') or '-' }}</td></tr>
+        <tr><td>营收同比</td><td class="num">{{ stock.get('rev_growth') or '-' }}</td></tr>
+        <tr><td>净利润同比</td><td class="num">{{ stock.get('profit_growth') or '-' }}</td></tr>
+        <tr><td>MA5 / MA20</td><td class="num">{{ stock.get('ma5') or '-' }} / {{ stock.get('ma20') or '-' }}</td></tr>
+        <tr><td>RSI</td><td class="num">{{ stock.get('rsi') or '-' }}</td></tr>
+        <tr><td>距阶段高点</td><td class="num">{{ stock.get('dist_high') or '-' }}%</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>使用说明</h2>
+    <div class="note-box">
+      <p style="margin:0 0 8px">以上价位由固定规则计算，仅用于建立可执行的观察框架：</p>
+      <ul style="margin:0;padding-left:20px">
+        <li>价格高于 MA20 时，以 MA20 上方 1% 作为回踩买入参考，避免追高。</li>
+        <li>止损设为买入参考下方 7%，跌破意味着原有逻辑可能被破坏。</li>
+        <li>目标位为买入参考上方 15%，对应约 2:1 的参考盈亏比。</li>
+      </ul>
+      <p style="margin:8px 0 0">请结合自身风险承受能力与最新信息独立决策，本项目不承担任何投资损失责任。</p>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card note-box">未找到该标的的数据。</div>
+{% endif %}
+{% endblock %}

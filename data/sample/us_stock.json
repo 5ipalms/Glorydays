@@ -1,0 +1,72 @@
+{
+  "_notice": "以下全部为样例数据，仅用于演示页面与流程，不代表任何真实行情或投资建议",
+  "indices": [
+    {"code": "SPX", "name": "标普500", "price": 7066.17, "change": 19.71, "pct": 0.28},
+    {"code": "NDX", "name": "纳斯达克综合", "price": 23587.96, "change": 254.16, "pct": 1.09},
+    {"code": "DJIA", "name": "道琼斯工业", "price": 48993.88, "change": -154.71, "pct": -0.31}
+  ],
+  "futures": [
+    {"code": "ES00Y", "name": "标普500期货(连续)", "price": 7077.89, "change": 9.14, "pct": 0.13},
+    {"code": "NQ00Y", "name": "纳斯达克期货(连续)", "price": 26309.77, "change": -12.73, "pct": -0.05},
+    {"code": "YM00Y", "name": "道琼斯期货(连续)", "price": 49138.00, "change": 106.00, "pct": 0.22}
+  ],
+  "breadth": {
+    "gainers": [
+      {"code": "NVDA", "name": "英伟达", "price": 184.26, "pct": 5.82},
+      {"code": "AMD", "name": "超微半导体", "price": 228.40, "pct": 4.61},
+      {"code": "MSFT", "name": "微软", "price": 512.08, "pct": 3.24},
+      {"code": "AVGO", "name": "博通", "price": 342.16, "pct": 2.98},
+      {"code": "TSM", "name": "台积电", "price": 286.42, "pct": 2.64},
+      {"code": "META", "name": "Meta", "price": 682.34, "pct": 2.18}
+    ],
+    "losers": [
+      {"code": "TSLA", "name": "特斯拉", "price": 412.36, "pct": -4.28},
+      {"code": "AAPL", "name": "苹果", "price": 338.65, "pct": -0.81},
+      {"code": "NKE", "name": "耐克", "price": 68.42, "pct": -3.16},
+      {"code": "DIS", "name": "迪士尼", "price": 112.08, "pct": -2.64},
+      {"code": "BA", "name": "波音", "price": 196.42, "pct": -2.18},
+      {"code": "PFE", "name": "辉瑞", "price": 25.86, "pct": -1.92}
+    ]
+  },
+  "sectors": [
+    {"code": "XLK", "name": "科技", "pct": 2.14, "turnover_yi": 986.4, "up": 68, "down": 12},
+    {"code": "XLC", "name": "通信服务", "pct": 1.32, "turnover_yi": 348.2, "up": 22, "down": 8},
+    {"code": "XLY", "name": "可选消费", "pct": 0.86, "turnover_yi": 412.6, "up": 34, "down": 18},
+    {"code": "XLF", "name": "金融", "pct": 0.42, "turnover_yi": 526.8, "up": 46, "down": 24},
+    {"code": "XLI", "name": "工业", "pct": 0.28, "turnover_yi": 286.4, "up": 38, "down": 32},
+    {"code": "XLV", "name": "医疗保健", "pct": -0.34, "turnover_yi": 364.2, "up": 28, "down": 52},
+    {"code": "XLP", "name": "必需消费", "pct": -0.52, "turnover_yi": 186.4, "up": 12, "down": 26},
+    {"code": "XLE", "name": "能源", "pct": -0.86, "turnover_yi": 298.6, "up": 14, "down": 38},
+    {"code": "XLB", "name": "原材料", "pct": -1.12, "turnover_yi": 162.8, "up": 10, "down": 34},
+    {"code": "XLU", "name": "公用事业", "pct": -1.24, "turnover_yi": 124.6, "up": 6, "down": 28},
+    {"code": "XLRE", "name": "房地产", "pct": -1.68, "turnover_yi": 142.2, "up": 4, "down": 36}
+  ],
+  "sector_constituents": {
+    "XLK": [
+      {"code": "NVDA", "name": "英伟达", "price": 184.26, "pct": 5.82, "weight": 22.4},
+      {"code": "MSFT", "name": "微软", "price": 512.08, "pct": 3.24, "weight": 18.6},
+      {"code": "AAPL", "name": "苹果", "price": 338.65, "pct": -0.81, "weight": 14.2},
+      {"code": "AVGO", "name": "博通", "price": 342.16, "pct": 2.98, "weight": 8.4},
+      {"code": "AMD", "name": "超微半导体", "price": 228.40, "pct": 4.61, "weight": 4.2}
+    ],
+    "XLC": [
+      {"code": "META", "name": "Meta", "price": 682.34, "pct": 2.18, "weight": 24.6},
+      {"code": "GOOGL", "name": "谷歌A", "price": 196.42, "pct": 1.64, "weight": 21.8},
+      {"code": "NFLX", "name": "奈飞", "price": 892.16, "pct": 0.86, "weight": 12.4}
+    ]
+  },
+  "candidates": [
+    {"code": "NVDA", "name": "英伟达", "sector": "科技", "price": 184.26, "pct": 5.82, "pe": 52.4, "pb": 38.6, "roe": 68.2, "rev_growth": 72.4, "profit_growth": 128.6, "main_inflow": 98600.0, "turnover_yi": 328.4, "ma5": 176.2, "ma20": 162.8, "rsi": 74.6, "dist_high": 1.2},
+    {"code": "MSFT", "name": "微软", "sector": "科技", "price": 512.08, "pct": 3.24, "pe": 36.8, "pb": 11.2, "roe": 34.6, "rev_growth": 16.8, "profit_growth": 24.2, "main_inflow": 62400.0, "turnover_yi": 186.2, "ma5": 502.4, "ma20": 486.2, "rsi": 66.8, "dist_high": 2.6},
+    {"code": "AMD", "name": "超微半导体", "sector": "科技", "price": 228.40, "pct": 4.61, "pe": 88.4, "pb": 12.6, "roe": 14.2, "rev_growth": 28.6, "profit_growth": 46.8, "main_inflow": 48200.0, "turnover_yi": 142.6, "ma5": 218.6, "ma20": 204.8, "rsi": 70.2, "dist_high": 2.1},
+    {"code": "AVGO", "name": "博通", "sector": "科技", "price": 342.16, "pct": 2.98, "pe": 64.2, "pb": 18.4, "roe": 28.6, "rev_growth": 22.4, "profit_growth": 38.2, "main_inflow": 35600.0, "turnover_yi": 98.4, "ma5": 334.2, "ma20": 318.6, "rsi": 64.4, "dist_high": 3.8},
+    {"code": "META", "name": "Meta", "sector": "通信服务", "price": 682.34, "pct": 2.18, "pe": 28.6, "pb": 9.4, "roe": 38.4, "rev_growth": 19.6, "profit_growth": 42.8, "main_inflow": 29800.0, "turnover_yi": 86.2, "ma5": 672.4, "ma20": 658.2, "rsi": 61.2, "dist_high": 4.6},
+    {"code": "TSM", "name": "台积电", "sector": "科技", "price": 286.42, "pct": 2.64, "pe": 32.4, "pb": 8.6, "roe": 26.8, "rev_growth": 34.2, "profit_growth": 48.6, "main_inflow": 26400.0, "turnover_yi": 72.4, "ma5": 280.6, "ma20": 268.4, "rsi": 62.8, "dist_high": 3.2},
+    {"code": "GOOGL", "name": "谷歌A", "sector": "通信服务", "price": 196.42, "pct": 1.64, "pe": 24.6, "pb": 7.2, "roe": 30.4, "rev_growth": 15.8, "profit_growth": 28.4, "main_inflow": 18600.0, "turnover_yi": 64.8, "ma5": 193.8, "ma20": 188.6, "rsi": 57.4, "dist_high": 5.4},
+    {"code": "JPM", "name": "摩根大通", "sector": "金融", "price": 268.42, "pct": 0.86, "pe": 14.2, "pb": 2.4, "roe": 18.6, "rev_growth": 8.4, "profit_growth": 16.2, "main_inflow": 12400.0, "turnover_yi": 38.6, "ma5": 266.4, "ma20": 260.2, "rsi": 54.6, "dist_high": 6.2},
+    {"code": "LLY", "name": "礼来", "sector": "医疗保健", "price": 892.60, "pct": -0.42, "pe": 68.4, "pb": 42.6, "roe": 62.4, "rev_growth": 32.8, "profit_growth": 86.4, "main_inflow": -4200.0, "turnover_yi": 32.8, "ma5": 898.4, "ma20": 886.2, "rsi": 46.8, "dist_high": 9.6},
+    {"code": "AAPL", "name": "苹果", "sector": "科技", "price": 338.65, "pct": -0.81, "pe": 34.2, "pb": 52.4, "roe": 148.6, "rev_growth": 6.8, "profit_growth": 8.4, "main_inflow": -8600.0, "turnover_yi": 96.4, "ma5": 342.8, "ma20": 348.6, "rsi": 42.4, "dist_high": 12.4},
+    {"code": "TSLA", "name": "特斯拉", "sector": "可选消费", "price": 412.36, "pct": -4.28, "pe": 126.8, "pb": 18.4, "roe": 12.4, "rev_growth": 8.2, "profit_growth": -12.6, "main_inflow": -42800.0, "turnover_yi": 248.6, "ma5": 436.2, "ma20": 452.8, "rsi": 28.6, "dist_high": 22.6},
+    {"code": "XOM", "name": "埃克森美孚", "sector": "能源", "price": 118.42, "pct": -1.24, "pe": 14.8, "pb": 2.1, "roe": 14.2, "rev_growth": -4.6, "profit_growth": -8.2, "main_inflow": -6800.0, "turnover_yi": 18.6, "ma5": 120.4, "ma20": 122.8, "rsi": 38.4, "dist_high": 11.2}
+  ]
+}

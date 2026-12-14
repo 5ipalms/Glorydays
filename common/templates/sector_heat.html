@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>板块热力</h1>
+  <p>按行业显示涨跌与成交占比，点击板块查看成分股及板块内占比</p>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <input type="text" data-filter-input="#sector-table" placeholder="筛选行业名称…">
+  </div>
+  <div class="heat-grid">
+    {% for sector in sectors %}
+      {% set intensity = (sector.pct | abs * 12) | round | int %}
+      {% set alpha = [intensity + 8, 40] | min %}
+      <a class="heat-cell" href="{{ url_for('sector_heat.detail', code=sector.code) }}"
+         style="background:{% if sector.pct > 0 %}rgba(217,0,27,{{ alpha / 100 }}){% elif sector.pct < 0 %}rgba(15,157,88,{{ alpha / 100 }}){% else %}#f3f4f6{% endif %}">
+        <div class="name">{{ sector.name }}</div>
+        <div class="pct {{ sector.pct | trend }}">{{ sector.pct | signed }}%</div>
+        <div class="sub">成交占比 {{ sector.share }}% · 成交 {{ sector.turnover_yi }} 亿</div>
+      </a>
+    {% else %}
+      <div class="note-box">暂无板块数据</div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>行业明细</h2>
+  <div class="table-wrap" id="sector-table">
+    <table>
+      <thead><tr><th>行业</th><th class="num">涨跌幅</th><th class="num">成交额(亿)</th><th class="num">占比</th><th class="num">涨/跌家数</th><th></th></tr></thead>
+      <tbody>
+      {% for sector in sectors %}
+        <tr>
+          <td>{{ sector.name }}</td>
+          <td class="num {{ sector.pct | trend }}">{{ sector.pct | signed }}%</td>
+          <td class="num">{{ sector.turnover_yi }}</td>
+          <td class="num">{{ sector.share }}%</td>
+          <td class="num">{{ sector.get('up', '-') }} / {{ sector.get('down', '-') }}</td>
+          <td><a href="{{ url_for('sector_heat.detail', code=sector.code) }}">查看成分股 →</a></td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="sub">暂无数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

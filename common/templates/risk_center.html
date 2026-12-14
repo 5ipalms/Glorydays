@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>风控中心</h1>
+  <p>市场波动、宽度、集中度、超买与估值风险的综合观察</p>
+</div>
+
+<div class="card">
+  <div class="sub">综合风险等级</div>
+  <div class="metric {{ 'up' if overall == '高风险' else ('flat' if overall == '中等风险' else 'down') }}">{{ overall }}</div>
+  <p style="margin:8px 0 0">{{ suggestions }}</p>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>风险分项</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>指标</th><th>当前读数</th><th>等级</th><th>说明</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.value }}</td>
+        <td>
+          <span class="tag {{ 'bull' if item.level == '高' else ('neutral' if item.level == '中' else 'bear') }}">
+            {{ item.level }}风险
+          </span>
+        </td>
+        <td class="sub">{{ item.note }}</td>
+      </tr>
+    {% else %}<tr><td colspan="4" class="sub">暂无数据</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <div class="note-box">
+    风险等级由规则阈值计算（低=0、中=1、高=2，取均值后分档），用于提示而非预测。
+    任何单一指标都不应作为买卖依据。
+  </div>
+</div>
+{% endblock %}

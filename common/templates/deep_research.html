@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>深度调研</h1>
+  <p>候选标的的买入参考、止损位与目标位（规则化参考，非投资建议）</p>
+</div>
+
+<div class="card">
+  <div class="toolbar"><input type="text" data-filter-input="#research-table" placeholder="筛选代码或名称…"></div>
+  <div class="table-wrap" id="research-table">
+    <table>
+      <thead><tr>
+        <th>代码</th><th>名称</th><th>板块</th><th class="num">现价</th><th class="num">涨跌幅</th>
+        <th class="num">买入参考</th><th class="num">止损位</th><th class="num">目标位</th><th class="num">盈亏比</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.stock.code }}</td>
+          <td>{{ row.stock.name }}</td>
+          <td>{{ row.stock.sector }}</td>
+          <td class="num">{{ row.stock.price }}</td>
+          <td class="num {{ row.stock.pct | trend }}">{{ row.stock.pct | signed }}%</td>
+          <td class="num">{{ row.levels.buy }}</td>
+          <td class="num down">{{ row.levels.stop }}</td>
+          <td class="num up">{{ row.levels.target }}</td>
+          <td class="num">{{ row.levels.risk_reward }}</td>
+          <td><a href="{{ url_for('deep_research.detail', code=row.stock.code) }}">详情 →</a></td>
+        </tr>
+      {% else %}<tr><td colspan="10" class="sub">暂无数据</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:12px">
+    计算规则：买入参考 = min(现价, MA20×1.01)；止损 = 买入参考×0.93；目标 = 买入参考×1.15。
+    缺少 MA20 时按现价×0.98 作为买入参考。
+  </p>
+</div>
+{% endblock %}

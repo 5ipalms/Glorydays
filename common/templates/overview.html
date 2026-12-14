@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>今日概览</h1>
+  <p>{{ market.name }}主要指数与市场宽度 · {{ market.breadth_label }}</p>
+</div>
+
+<div class="grid grid-3">
+  {% for item in indices %}
+  <div class="card">
+    <div class="sub">{{ item.name }} <span class="tag">{{ item.code }}</span></div>
+    <div class="metric {{ item.pct | trend }}">{{ item.price | round(2) }}</div>
+    <div class="{{ item.pct | trend }}">
+      {{ item.change | signed }} &nbsp; {{ item.pct | signed }}%
+    </div>
+  </div>
+  {% else %}
+  <div class="card note-box">暂无指数数据</div>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>{{ '涨跌家数与成交分布' if market_key == 'a_share' else '大涨 / 大跌股票' }}</h2>
+  {% if market_key == 'a_share' %}
+    <div class="grid grid-4">
+      <div><div class="sub">上涨家数</div><div class="metric up">{{ breadth.get('up', 0) }}</div></div>
+      <div><div class="sub">下跌家数</div><div class="metric down">{{ breadth.get('down', 0) }}</div></div>
+      <div><div class="sub">平盘家数</div><div class="metric flat">{{ breadth.get('flat', 0) }}</div></div>
+      <div><div class="sub">成交额</div><div class="metric small">{{ breadth.get('turnover_yi', 0) }} 亿</div></div>
+    </div>
+    {% set total_breadth = breadth.get('up', 0) + breadth.get('down', 0) + breadth.get('flat', 0) or 1 %}
+    <div class="bar" style="height:12px;margin:16px 0;display:flex">
+      <span style="width:{{ breadth.get('up',0) / total_breadth * 100 }}%;background:var(--up)"></span>
+      <span style="width:{{ breadth.get('flat',0) / total_breadth * 100 }}%;background:#c9ced6"></span>
+      <span style="width:{{ breadth.get('down',0) / total_breadth * 100 }}%;background:var(--down)"></span>
+    </div>
+    <div class="grid grid-4">
+      <div><div class="sub">涨停 / 涨幅≥9.8%</div><div class="metric small up">{{ breadth.get('limit_up', 0) }}</div></div>
+      <div><div class="sub">跌停 / 跌幅≤-9.8%</div><div class="metric small down">{{ breadth.get('limit_down', 0) }}</div></div>
+      <div><div class="sub">大涨 ≥5%</div><div class="metric small up">{{ breadth.get('big_up', 0) }}</div></div>
+      <div><div class="sub">大跌 ≤-5%</div><div class="metric small down">{{ breadth.get('big_down', 0) }}</div></div>
+    </div>
+    <p class="sub" style="margin-top:12px">
+      统计口径：沪深主板、创业板、科创板全部 A 股；涨跌停按涨跌幅阈值近似（±9.8%），未逐笔校验封板状态。
+    </p>
+  {% else %}
+    <div class="grid grid-2">
+      <div>
+        <h3 class="up">大涨股票</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th></tr></thead>
+          <tbody>
+          {% for item in breadth.get('gainers', []) %}
+            <tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td class="num">{{ item.price }}</td><td class="num up">{{ item.pct | signed }}%</td></tr>
+          {% else %}<tr><td colspan="4" class="sub">暂无数据</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3 class="down">大跌股票</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th></tr></thead>
+          <tbody>
+          {% for item in breadth.get('losers', []) %}
+            <tr><td>{{ item.code }}</td><td>{{ item.name }}</td><td class="num">{{ item.price }}</td><td class="num down">{{ item.pct | signed }}%</td></tr>
+          {% else %}<tr><td colspan="4" class="sub">暂无数据</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:12px">美股无涨跌停制度，因此以大涨 / 大跌股票分布替代；已过滤权证与低价股。</p>
+  {% endif %}
+</div>
+{% endblock %}

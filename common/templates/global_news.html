@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>全球资讯</h1>
+  <p>国内版 / 国外版 · 时政、金融、科技、军事 · 利好利空标注与细分板块关联</p>
+</div>
+
+<div class="toolbar">
+  <a href="{{ url_for('global_news.index', scope='domestic', category=category) }}" class="{{ 'active' if scope == 'domestic' else '' }}">国内版</a>
+  <a href="{{ url_for('global_news.index', scope='international', category=category) }}" class="{{ 'active' if scope == 'international' else '' }}">国外版</a>
+  <span style="width:16px"></span>
+  {% for cat in categories %}
+    <a href="{{ url_for('global_news.index', scope=scope, category=cat) }}" class="{{ 'active' if category == cat else '' }}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>{{ '国内资讯' if scope == 'domestic' else '国际资讯' }} <span class="sub">共 {{ items | length }} 条</span></h2>
+  {% if sentiment_map %}
+  <p class="sub">板块情绪聚合：
+    {% for sector, value in sentiment_map.items() %}
+      <span class="tag {{ 'bull' if value > 0 else ('bear' if value < 0 else 'neutral') }}">{{ sector }} {{ value | signed }}</span>
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  {% for item in items %}
+  <div class="news-item">
+    <h3>
+      {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+    </h3>
+    <div class="news-meta">
+      <span class="tag {{ 'bull' if item.sentiment == '利好' else ('bear' if item.sentiment == '利空' else 'neutral') }}">{{ item.sentiment }}</span>
+      <span class="tag">{{ item.category }}</span>
+      {% for sector in item.sectors %}<span class="tag">{{ sector }}</span>{% endfor %}
+      <span>{{ item.source }} · {{ item.time }}</span>
+    </div>
+  </div>
+  {% else %}
+  <div class="note-box">当前筛选条件下暂无资讯。可切换版别或分类查看。</div>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:14px">
+  <div class="sub">标注规则：按关键词判断分类与情绪，并映射到细分板块。规则化标注仅供量化参考，不代表新闻的真实影响方向。</div>
+</div>
+{% endblock %}

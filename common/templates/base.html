@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · {{ market.name }} · 市场雷达</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span> 市场雷达 <small>{{ market.name }}版</small></div>
+  <nav class="nav">
+    {% for endpoint, label in nav %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active == endpoint else '' }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="switch">
+    {% if market_key == 'a_share' %}
+      <a href="http://127.0.0.1:8002" title="另开终端运行美股版">美股版 ↗</a>
+    {% else %}
+      <a href="http://127.0.0.1:8001" title="另开终端运行 A 股版">A 股版 ↗</a>
+    {% endif %}
+  </div>
+</header>
+
+{% if notes %}
+<div class="banner" role="alert">
+  <strong>数据提示</strong>
+  {% for note in notes %}<span>{{ note }}</span>{% endfor %}
+  <span class="banner-tail">样例数据仅用于演示，不构成真实行情或投资建议</span>
+</div>
+{% endif %}
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash">{{ messages | join('；') }}</div>
+  {% endif %}
+{% endwith %}
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  市场雷达 · 公共数据演示项目 · 所有内容仅供学习与研究，不构成投资建议
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

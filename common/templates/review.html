@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>复盘迭代</h1>
+  <p>记录每次选股池推荐，用后续价格回填结果，形成可追踪的迭代闭环</p>
+</div>
+
+<div class="grid grid-4">
+  <div class="card"><div class="sub">累计推荐</div><div class="metric small">{{ stats.total }}</div></div>
+  <div class="card"><div class="sub">已了结</div><div class="metric small">{{ stats.closed }}</div></div>
+  <div class="card"><div class="sub">胜率</div><div class="metric small">{{ stats.win_rate if stats.win_rate is not none else '-' }}{{ '%' if stats.win_rate is not none else '' }}</div></div>
+  <div class="card"><div class="sub">平均浮动收益</div><div class="metric small {{ 'up' if (stats.avg_pnl or 0) > 0 else ('down' if (stats.avg_pnl or 0) < 0 else 'flat') }}">{{ stats.avg_pnl if stats.avg_pnl is not none else '-' }}{{ '%' if stats.avg_pnl is not none else '' }}</div></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>推荐记录</h2>
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th>推荐日</th><th>代码</th><th>名称</th><th>板块</th><th class="num">总分</th>
+      <th class="num">买入参考</th><th class="num">现价</th><th class="num">浮动收益</th>
+      <th class="num">止损</th><th class="num">目标</th><th>状态</th><th>笔记</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for record in records %}
+      <tr>
+        <td>{{ record.date }}</td>
+        <td>{{ record.code }}</td>
+        <td>{{ record.name }}</td>
+        <td>{{ record.sector }}</td>
+        <td class="num">{{ record.total }}</td>
+        <td class="num">{{ record.buy }}</td>
+        <td class="num">{{ record.latest_price or '-' }}</td>
+        <td class="num {{ 'up' if (record.pnl_pct or 0) > 0 else ('down' if (record.pnl_pct or 0) < 0 else 'flat') }}">
+          {{ record.pnl_pct | signed if record.pnl_pct is not none else '-' }}{{ '%' if record.pnl_pct is not none else '' }}
+        </td>
+        <td class="num down">{{ record.stop }}</td>
+        <td class="num up">{{ record.target }}</td>
+        <td>
+          <span class="tag {{ 'bull' if record.status == '命中目标' else ('bear' if record.status == '触发止损' else 'neutral') }}">{{ record.status }}</span>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('review.note') }}" style="display:flex;gap:4px">
+            <input type="hidden" name="id" value="{{ record.id }}">
+            <input type="text" name="note" value="{{ record.note }}" placeholder="写点复盘…" size="16">
+            <button type="submit" class="btn">保存</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('review.remove') }}" data-confirm="确认删除这条记录？">
+            <input type="hidden" name="id" value="{{ record.id }}">
+            <button type="submit" class="btn">删除</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="13" class="sub">暂无记录。可在「选股池」点击「记录本次推荐」开始跟踪。</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="sub" style="margin-top:12px">
+    状态规则：现价 ≥ 目标位记为「命中目标」，现价 ≤ 止损位记为「触发止损」，其余为「持有中」。
+    现价来自候选池实时行情；若接口不可用则保持上次结果。
+  </p>
+</div>
+{% endblock %}
