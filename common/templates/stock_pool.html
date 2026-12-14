@@ -2,25 +2,44 @@
 {% block content %}
 {% if market_key == 'a_share' %}
 <div class="page-head">
-  <h1>选股池 · 六条件筛选</h1>
-  <p>市值 &lt; 200 亿 · 当日放量 · 3 月内底部 · 即将多头排列 · 资金净流入 · 未来 3 月无解禁 · 面向下一交易日</p>
+  <h1>选股池 · A / B 双策略</h1>
+  <p>条件A：市值&lt;200亿 · 放量 · 3月底部 · 即将多头 · 资金净流入 · 无解禁　｜　条件B：新多头排列 · 腰斩 · 250日底部 · 放量（通达信公式）</p>
 </div>
 
 {% if screen.source %}
 <div class="card" style="margin-bottom:14px">
   <span class="sub">行情解析数据源：</span><strong>{{ screen.source }}</strong>
-  <span class="sub" style="margin-left:12px">共扫描 {{ screen.total_screened }} 只，完全命中 <b class="{{ 'up' if screen.passed_count else '' }}">{{ screen.passed_count }}</b> 只</span>
-  {% if screen.relaxed %}<span class="banner-tail" style="margin-left:12px;color:var(--warn-text)">完全命中不足 5 只，下方列出命中 5 条的临界标的</span>{% endif %}
+  <span class="sub" style="margin-left:12px">共扫描 {{ screen.total_screened }} 只，命中 <b class="{{ 'up' if screen.hit_count else '' }}">{{ screen.hit_count }}</b> 只</span>
+  <div class="legend" style="margin-top:8px">
+    <span><span class="strat ab">AB</span> 双策略命中 {{ screen.ab_count }} 只</span>
+    <span><span class="strat a">A</span> 仅条件A {{ (screen.a_count - screen.ab_count) }} 只</span>
+    <span><span class="strat b">B</span> 仅条件B {{ (screen.b_count - screen.ab_count) }} 只</span>
+  </div>
+  {% if screen.relaxed %}<div class="sub" style="margin-top:8px;color:var(--warn-text)">命中不足 5 只，下方列出最接近的临界标的</div>{% endif %}
 </div>
 {% endif %}
 
 <div class="card">
-  <h2>筛选条件</h2>
+  <h2>条件 A · 六条件筛选</h2>
   <div class="rule-grid">
     {% for r in screen.rules %}
       <div class="rule-item"><span class="rule-no">{{ loop.index }}</span><div><strong>{{ r.label }}</strong><div class="sub">{{ r.detail }}</div></div></div>
     {% endfor %}
   </div>
+  <h2 style="margin-top:18px">条件 B · 通达信公式（腰斩底部反弹）</h2>
+  <div class="rule-grid">
+    {% for r in screen.rules_b %}
+      <div class="rule-item"><span class="rule-no">{{ loop.index }}</span><div><strong>{{ r.label }}</strong><div class="sub">{{ r.detail }}</div></div></div>
+    {% endfor %}
+  </div>
+  <div class="formula">MA5:=MA(C,5); MA10:=MA(C,10); MA20:=MA(C,20);
+DT:=MA5&gt;MA10 AND MA10&gt;MA20;
+NEWDT:=DT AND BARSLAST(NOT DT)&lt;=3;
+DIED:=(HHV(H,250)-C)/HHV(H,250)*100&gt;=50;
+POS:=(C-LLV(L,250))/(HHV(H,250)-LLV(L,250)+0.0001)*100;
+LOWP0S:=POS&lt;35;
+VOLUP:=EXISTS(V&gt;MA(V,5)*2 AND V&gt;REF(V,1),3);
+XG:NEWDT AND DIED AND LOWP0S AND VOLUP;</div>
 </div>
 
 <div class="card" style="margin-top:14px">
@@ -36,39 +55,41 @@
     <table>
       <thead>
         <tr>
-          <th>#</th><th>代码</th><th>名称</th><th>行业</th>
+          <th>#</th><th>策略</th><th>代码</th><th>名称</th><th>行业</th>
           <th class="num">现价</th><th class="num">涨跌</th><th class="num">市值(亿)</th>
-          <th class="num">量比</th><th class="num">3月位置</th><th class="num">净流入(万)</th>
-          <th class="num">命中</th><th>六条件</th>
+          <th class="num">净流入(万)</th><th class="num">跌幅%</th><th class="num">250位</th>
+          <th class="num">A命中</th><th>条件A六项</th><th class="num">B命中</th><th>条件B四项</th>
         </tr>
       </thead>
       <tbody>
       {% for item in rows %}
         <tr>
           <td>{{ loop.index }}</td>
+          <td>{% if item.tag == 'AB' %}<span class="strat ab">AB</span>{% elif item.tag == 'A' %}<span class="strat a">A</span>{% elif item.tag == 'B' %}<span class="strat b">B</span>{% else %}<span class="sub">—</span>{% endif %}</td>
           <td><a href="{{ url_for('deep_research.detail', code=item.code) }}">{{ item.code }}</a></td>
           <td>{{ item.name }}</td>
           <td>{{ item.sector }}</td>
           <td class="num">{{ item.price }}</td>
           <td class="num {{ item.pct | trend }}">{{ item.pct | signed }}%</td>
           <td class="num">{{ item.market_cap_yi }}</td>
-          <td class="num">{{ item.volume_ratio }}</td>
-          <td class="num">{{ item.bottom_pos if item.bottom_pos is not none else '-' }}{{ '%' if item.bottom_pos is not none else '' }}</td>
           <td class="num {{ 'up' if item.main_inflow > 0 else 'down' }}">{{ item.main_inflow }}</td>
-          <td class="num score">{{ item.hit_count }}/6</td>
-          <td style="min-width:220px">
-            <div class="hit-row">
-            {% for key, ok in item.hits.items() %}
-              <span class="hit {{ 'ok' if ok else 'no' }}" title="{{ key }}">{{ '✓' if ok else '✗' }}</span>
-            {% endfor %}
-            </div>
-          </td>
+          <td class="num {{ 'up' if (item.died_pct or 0) >= 50 else '' }}">{{ item.died_pct if item.died_pct is not none else '-' }}</td>
+          <td class="num">{{ item.pos250 if item.pos250 is not none else '-' }}</td>
+          <td class="num score">{{ item.a_hit_count }}/6</td>
+          <td style="min-width:150px"><div class="hit-row">
+            {% for key, ok in item.a_hits.items() %}<span class="hit {{ 'ok' if ok else 'no' }}" title="{{ key }}">{{ '✓' if ok else '✗' }}</span>{% endfor %}
+          </div></td>
+          <td class="num score">{{ item.b_hit_count }}/4</td>
+          <td style="min-width:120px"><div class="hit-row">
+            {% for key, ok in item.b_hits.items() %}<span class="hit {{ 'ok' if ok else 'no' }}" title="{{ key }}">{{ '✓' if ok else '✗' }}</span>{% endfor %}
+          </div></td>
         </tr>
-      {% else %}<tr><td colspan="12" class="sub">暂无候选数据</td></tr>{% endfor %}
+      {% else %}<tr><td colspan="15" class="sub">暂无候选数据</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
-  {% if screen.relaxed and not screen.top5 %}<p class="sub">说明：今日无同时满足全部六条件的标的，上表为命中 5 条的临界标的，不构成推荐。</p>{% endif %}
+  <p class="sub" style="margin-top:8px">跌幅% = 较250日最高价下跌幅度（条件B要求≥50）；250位 = 价格在250日高低区间的位置百分比（条件B要求&lt;35）。排序优先级：AB &gt; A &gt; B，同级按主力净流入降序。</p>
+  {% if screen.relaxed and not screen.top5 %}<p class="sub">说明：今日无命中任一策略的标的，上表为最接近的临界标的，不构成推荐。</p>{% endif %}
 </div>
 
 <div class="card" style="margin-top:14px">
@@ -78,10 +99,10 @@
     <ul style="margin:0;padding-left:20px">
       <li><strong>通达信（pytdx）</strong>：直连免费行情服务器，提供实时快照与日 K，无需密钥（默认优先）。</li>
       <li><strong>Wind 终端（可选）</strong>：本机安装 Wind 且登录账号时自动启用；未安装则跳过。</li>
-      <li><strong>东方财富公开接口</strong>：提供市值、量比、主力净流入与未来 3 个月解禁清单，作为兜底。</li>
+      <li><strong>东方财富公开接口</strong>：提供市值、量比、主力净流入、未来 3 个月解禁清单与 250 日 K 线，作为兜底。</li>
       <li>以上均不可用时回退样例数据，并在页面顶部明确标注，绝不伪装成真实行情。</li>
     </ul>
-    <p style="margin:8px 0 0">命中判定只使用真实取到的字段，缺失字段按“未命中”处理。结果为规则化排序，不构成投资建议。</p>
+    <p style="margin:8px 0 0">条件 B 由提供的通达信公式逐条实现：NEWDT 按逐日 MA5/10/20 序列还原 BARSLAST(NOT DT)；DIED/LOWP0S 用 250 日 K 线的最高/最低价；VOLUP 用近 3 日成交量序列。缺失字段按“未命中”处理，排序不构成投资建议。</p>
   </div>
 </div>
 
